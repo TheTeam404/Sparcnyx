@@ -1,0 +1,41 @@
+
+# Sparcnyx - Python Package Dependencies
+#
+# This file lists all external Python packages required to run Sparcnyx.
+# It is designed to ensure a consistent and reproducible development and
+# deployment environment.
+#
+# To install all dependencies, use pip:
+# pip install -r requirements.txt
+#
+# Version pinning is used to prevent unexpected breaking changes from new releases.
+# It's good practice to periodically review and update these versions.
+
+# --- Core Scientific Computing and Data Handling ---
+numpy==1.26.4             # Fundamental package for numerical computation (arrays, matrices)
+scipy==1.12.0             # Scientific computing library (optimization, signal processing, statistics)
+pandas==2.2.1             # Data structures and tools for data analysis (e.g., CSV handling)
+h5py==3.10.0              # Interface to HDF5 files (essential for 2D mapping data)
+
+# --- GUI Framework ---
+PyQt5==5.15.10            # Comprehensive GUI framework (Qt for Python bindings)
+PyQt5-Qt==5.15.2          # Ensures specific Qt runtime version for PyQt5
+PyQt5_sip==12.13.0        # SIP bindings for PyQt5
+
+# --- Plotting and Visualization ---
+matplotlib==3.8.3         # Industry-standard plotting library (for spectrum_plot_widget)
+
+# --- Signal Processing & Chemometrics ---
+scikit-learn==1.4.1       # Machine learning library (PCA, PLS-DA, LDA, SVM, ANN)
+pywavelets==1.5.0         # Wavelet transforms library (for advanced baseline correction and denoising)
+
+# --- API Integrations ---
+# Note: Astropy's DustPy for NIST LIBS data is usually installed as part of astropy.
+# We'll explicitly pin astropy to ensure compatibility.
+astropy==6.0              # Core library for astronomy, contains DustPy for atomic data
+
+# --- Logging and Utilities (Optional but good practice) ---
+# colorlog==6.8.0         # (Optional) Adds colored output to logs for better readability during development
+# black==24.3.0           # (Optional) Code formatter for consistent style (development dependency)
+# flake8==7.0.0           # (Optional) Linting tool for code quality (development dependency)
+# mypy==1.8.0             # (Optional) Static type checker (development dependency)

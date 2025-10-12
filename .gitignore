@@ -1,0 +1,60 @@
+# Sparcnyx - Git Ignore File
+#
+# This file specifies intentionally untracked files and directories that Git should ignore.
+# It helps keep the repository clean and prevents committing transient, compiled,
+# or environment-specific files.
+
+# --- Operating System & Editor Specific ---
+.DS_Store               # macOS folder metadata
+.env                    # Environment variables file
+.vscode/                # VS Code workspace settings
+*.sublime-project       # Sublime Text project files
+*.sublime-workspace     # Sublime Text workspace files
+*.idea/                 # IntelliJ IDEA / PyCharm project files
+Thumbs.db               # Windows thumbnail cache
+
+# --- Python Specific ---
+__pycache__/            # Python 3 bytecode cache directory
+*.pyc                   # Python 2/3 compiled bytecode files
+*.pyd                   # Python dynamic library modules
+*.pyo                   # Python optimized bytecode files (Python 2)
+venv/                   # Virtual environment directory (common name)
+env/                    # Another common name for virtual environment directory
+.Python                 # macOS virtual environment directory
+build/                  # Build artifact directory
+dist/                   # Distribution packages
+*.egg-info/             # Python egg-info directories
+.tox/                   # Tox test environments
+.pytest_cache/          # pytest cache directory
+htmlcov/                # Coverage.py HTML reports
+.coverage               # Coverage.py data file
+.mypy_cache/            # MyPy type checker cache
+.ruff_cache/            # Ruff linter cache
+
+# --- PyQt/Qt Specific ---
+*.ui                    # Qt Designer UI files (if compiled to .py, we might want to ignore the .ui itself)
+*.qrc                   # Qt Resource files
+*.qm                    # Compiled Qt translation files (source .ts files should be versioned)
+*.ts                    # Qt Linguist translation source files (if we want to keep them in source control)
+# If .ui files are converted to .py automatically by a build step,
+# you might want to ignore the .ui files themselves if you only commit the .py.
+# For now, we'll keep .ui files versioned as they are sources.
+
+# --- Sparcnyx Application Specific ---
+*.sparcnyx-proj         # Sparcnyx project files (user-generated, not source code)
+*.log                   # Application log files
+data/*.log              # Specific logs within the data directory
+data/libs_dbs/nist_libs_cache.db # Local cache database for NIST LIBS data
+# Custom user databases might be versioned or ignored based on policy,
+# but for now, we assume user-created data should generally be ignored from source control.
+data/libs_dbs/custom_*.csv # Example: ignore custom user DBs unless explicitly added
+results/                # Directory for analysis results, plots, exports (user-generated)
+
+# --- Documentation ---
+docs/_build/            # Sphinx build output directory
+
+# --- Temporary Files ---
+*~                      # Emacs/Vim backup files
+*.bak                   # Backup files
+*.swp                   # Vim swap files
+*.swo                   # Vim swap files

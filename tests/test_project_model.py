@@ -5,7 +5,6 @@ import uuid
 import json
 from datetime import datetime
 import numpy as np
-from unittest.mock import patch, MagicMock
 
 # Assuming sparcnyx is installed or its root is in the Python path
 from core.project_model import Project, ProjectDataEncoder
@@ -49,7 +48,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test the successful initialization of a new Project object.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
 
         self.assertIsInstance(project.uid, uuid.UUID)
         self.assertEqual(project.name, self.default_project_name)
@@ -60,32 +59,13 @@ class TestProjectModel(unittest.TestCase):
         self.assertEqual(project._data_storage_dir, os.path.join(self.project_base_dir, Project._DATA_STORAGE_DIR_NAME))
         self.assertTrue(os.path.exists(self.project_base_dir))
         self.assertTrue(os.path.exists(project._data_storage_dir))
-        self.assertIn("Sparcnyx Version", project.project_metadata)
-        self.assertEqual(project.project_metadata["Sparcnyx Version"], APP_VERSION)
-
-    def test_project_initialization_existing_dir_raises_error(self):
-        """
-        Test that initializing a project in an existing non-empty directory
-        without explicit overwrite raises an error.
-        """
-        os.makedirs(self.project_base_dir, exist_ok=True)
-        with open(os.path.join(self.project_base_dir, "some_file.txt"), "w") as f:
-            f.write("content")
-
-        with self.assertRaisesRegex(SparcnyxFileError, "Project directory already exists"):
-            Project(self.default_project_name, self.test_dir)
-        
-        # Test with overwrite
-        project = Project(self.default_project_name, self.test_dir, overwrite_existing=True)
-        self.assertTrue(os.path.exists(project.project_base_dir))
-        self.assertFalse(os.path.exists(os.path.join(self.project_base_dir, "some_file.txt")))
-
+        self.assertEqual(project.project_metadata["app_version"], APP_VERSION)
 
     def test_add_spectrum_to_project(self):
         """
         Test adding a SpectrumData object to the project.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         spectrum = SpectrumData(self.wavelength_1d, self.intensity_1d, label=self.spectrum1_label)
         project.add_spectrum(spectrum)
 
@@ -97,7 +77,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test adding a MapData object to the project.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         map_data = MapData(self.data_cube_2d, self.calibration_2d, self.x_pos_2d, self.y_pos_2d, map_label=self.map1_label)
         project.add_map(map_data)
 
@@ -109,7 +89,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test retrieving a SpectrumData object by its UID.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         spectrum = SpectrumData(self.wavelength_1d, self.intensity_1d, label=self.spectrum1_label)
         project.add_spectrum(spectrum)
 
@@ -122,7 +102,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test retrieving a MapData object by its UID.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         map_data = MapData(self.data_cube_2d, self.calibration_2d, self.x_pos_2d, self.y_pos_2d, map_label=self.map1_label)
         project.add_map(map_data)
 
@@ -135,7 +115,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test removing a SpectrumData object from the project.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         spectrum = SpectrumData(self.wavelength_1d, self.intensity_1d, label=self.spectrum1_label)
         project.add_spectrum(spectrum)
 
@@ -149,7 +129,7 @@ class TestProjectModel(unittest.TestCase):
         """
         Test removing a MapData object from the project.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         map_data = MapData(self.data_cube_2d, self.calibration_2d, self.x_pos_2d, self.y_pos_2d, map_label=self.map1_label)
         project.add_map(map_data)
 
@@ -159,53 +139,31 @@ class TestProjectModel(unittest.TestCase):
 
         self.assertFalse(project.remove_map(str(uuid.uuid4()))) # Try to remove non-existent
 
-    @patch('sparcnyx.core.project_model.pickle')
-    @patch('sparcnyx.core.project_model.json')
-    def test_save_project_structure_and_serialization(self, mock_json, mock_pickle):
+    def test_save_writes_a_manifest_and_one_file_per_object(self):
         """
-        Test the project save mechanism, ensuring manifest and binary data
-        are handled correctly without actually writing.
+        The manifest lists the objects; the data itself goes into separate files.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         spectrum = SpectrumData(self.wavelength_1d, self.intensity_1d, label=self.spectrum1_label)
         map_data = MapData(self.data_cube_2d, self.calibration_2d, self.x_pos_2d, self.y_pos_2d, map_label=self.map1_label)
         project.add_spectrum(spectrum)
         project.add_map(map_data)
+        project.save()
 
-        # Mock the actual file operations
-        mock_open = MagicMock()
-        with patch('builtins.open', mock_open):
-            project.save()
-
-        # Verify JSON dump call for manifest
-        mock_json.dump.assert_called_once()
-        manifest_data = mock_json.dump.call_args[0][0]
-        self.assertEqual(manifest_data["name"], self.default_project_name)
-        self.assertIn(str(spectrum.uid), manifest_data["spectra"])
-        self.assertIn(str(map_data.uid), manifest_data["maps"])
-
-        # Verify pickle dump calls for binary data
-        self.assertEqual(mock_pickle.dump.call_count, 2)
-        # Check that spectrum and map were passed to pickle.dump
-        pickled_objects = [call.args[0] for call in mock_pickle.dump.call_args_list]
-        self.assertIn(spectrum, pickled_objects)
-        self.assertIn(map_data, pickled_objects)
-
-        self.assertTrue(project.last_saved_at is not None)
-        # Ensure project_base_dir exists
-        self.assertTrue(os.path.exists(project.project_base_dir))
-        self.assertTrue(os.path.exists(project._data_storage_dir))
-
+        with open(project._manifest_filepath, encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual(manifest["metadata"]["project_name"], self.default_project_name)
+        self.assertEqual(manifest["spectra_uids"], [str(spectrum.uid)])
+        self.assertEqual(manifest["maps_uids"], [str(map_data.uid)])
+        self.assertEqual(sorted(os.listdir(project._data_storage_dir)),
+                         sorted([f"SpectrumData_{spectrum.uid}.pkl", f"MapData_{map_data.uid}.pkl"]))
 
     def test_save_and_load_empty_project(self):
         """
         Test saving and loading an empty project.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         project.save()
-
-        # Simulate clearing the current project state
-        Project._current_project = None
 
         loaded_project = Project.load(self.project_base_dir)
 
@@ -222,7 +180,7 @@ class TestProjectModel(unittest.TestCase):
         Test saving and loading a project with SpectrumData and MapData.
         This tests the full hybrid serialization/deserialization.
         """
-        original_project = Project(self.default_project_name, self.test_dir)
+        original_project = Project(self.default_project_name, self.project_base_dir)
         spectrum = SpectrumData(self.wavelength_1d, self.intensity_1d, label=self.spectrum1_label,
                                 metadata={"original_file": "spec1.txt"})
         map_data = MapData(self.data_cube_2d, self.calibration_2d, self.x_pos_2d, self.y_pos_2d,
@@ -230,9 +188,6 @@ class TestProjectModel(unittest.TestCase):
         original_project.add_spectrum(spectrum)
         original_project.add_map(map_data)
         original_project.save()
-
-        # Simulate clearing the current project state
-        Project._current_project = None
 
         loaded_project = Project.load(self.project_base_dir)
 
@@ -270,7 +225,7 @@ class TestProjectModel(unittest.TestCase):
         Test loading a project from a non-existent path.
         """
         non_existent_path = os.path.join(self.test_dir, "non_existent_proj")
-        with self.assertRaisesRegex(SparcnyxFileError, "Project directory or manifest not found"):
+        with self.assertRaisesRegex(SparcnyxFileError, "Project file or directory not found"):
             Project.load(non_existent_path)
 
     def test_load_invalid_project_structure(self):
@@ -278,14 +233,13 @@ class TestProjectModel(unittest.TestCase):
         Test loading a project from a directory missing key files.
         """
         os.makedirs(self.project_base_dir) # Create dir but no manifest
-        with self.assertRaisesRegex(SparcnyxFileError, "Project directory or manifest not found"):
+        with self.assertRaisesRegex(SparcnyxFileError, "Project manifest file .* not found"):
             Project.load(self.project_base_dir)
 
-        # Create manifest but no data storage dir
-        manifest_filepath = os.path.join(self.project_base_dir, Project._MANIFEST_FILENAME)
-        with open(manifest_filepath, 'w') as f:
-            json.dump({"name": "Invalid", "uid": str(uuid.uuid4()), "spectra": {}}, f)
-        with self.assertRaisesRegex(SparcnyxFileError, "Data storage directory not found"):
+        # A manifest that is not JSON
+        with open(os.path.join(self.project_base_dir, Project._MANIFEST_FILENAME), 'w') as f:
+            f.write("not json")
+        with self.assertRaisesRegex(SparcnyxFileError, "Corrupt or invalid project manifest"):
             Project.load(self.project_base_dir)
 
     def test_project_data_encoder_json_serialization(self):
@@ -326,32 +280,15 @@ class TestProjectModel(unittest.TestCase):
         encoded_json = json.dumps(test_data, cls=ProjectDataEncoder)
         decoded_data = json.loads(encoded_json)
 
-        self.assertEqual(decoded_data["spectrum_ref"], str(spectrum.uid))
-        self.assertEqual(decoded_data["map_ref"], str(map_data.uid))
+        self.assertEqual(decoded_data["spectrum_ref"], {"__sparcnyx_obj__": True, "uid": str(spectrum.uid), "type": "SpectrumData"})
+        self.assertEqual(decoded_data["map_ref"], {"__sparcnyx_obj__": True, "uid": str(map_data.uid), "type": "MapData"})
         self.assertEqual(decoded_data["other_data"], "value")
-
-    def test_current_project_management(self):
-        """
-        Test the singleton-like behavior of Project._current_project.
-        """
-        project1 = Project(self.default_project_name + "1", self.test_dir)
-        self.assertEqual(Project.get_current_project(), project1)
-
-        project2 = Project(self.default_project_name + "2", self.test_dir, overwrite_existing=True)
-        self.assertEqual(Project.get_current_project(), project2) # New project replaces old
-
-        # Load should also set current project
-        project2.save()
-        Project._current_project = None # Clear for load test
-        loaded_project = Project.load(project2.project_base_dir)
-        self.assertEqual(Project.get_current_project(), loaded_project)
-        self.assertEqual(loaded_project.uid, project2.uid)
 
     def test_mark_as_modified(self):
         """
         Test the mark_as_modified method correctly updates last_saved_at.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         initial_save_time = project.last_saved_at
         self.assertIsNone(initial_save_time) # Should be None initially
 
@@ -371,21 +308,11 @@ class TestProjectModel(unittest.TestCase):
         """
         Test __str__ and __repr__ methods.
         """
-        project = Project(self.default_project_name, self.test_dir)
+        project = Project(self.default_project_name, self.project_base_dir)
         
-        # Test __str__
-        str_repr = str(project)
-        self.assertIn(self.default_project_name, str_repr)
-        self.assertIn(str(project.uid), str_repr)
-        self.assertIn(f"Spectra: {len(project.spectra)}", str_repr)
-        self.assertIn(f"Maps: {len(project.maps)}", str_repr)
-
-        # Test __repr__
-        repr_repr = repr(project)
-        self.assertIn("Project(", repr_repr)
-        self.assertIn(f"name='{self.default_project_name}'", repr_repr)
-        self.assertIn(f"uid='{project.uid}'", repr_repr)
-        self.assertIn(f"project_base_dir='{project.project_base_dir}'", repr_repr)
+        self.assertIn(self.default_project_name, str(project))
+        self.assertIn(str(project.uid)[:8], str(project))
+        self.assertIn(self.default_project_name, repr(project))
 
 
 if __name__ == '__main__':

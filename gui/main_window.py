@@ -17,7 +17,7 @@ from PyQt5.QtCore import pyqtSignal, QSize
 from PyQt5.QtGui import QIcon
 
 # Assuming project structure for imports
-from config import APP_NAME, APP_VERSION, ICONS_DIR
+from config import APP_NAME, APP_VERSION, APP_DESCRIPTION, ICONS_DIR
 from gui.widgets.welcome_screen_widget import WelcomeScreenWidget
 # We'll import the tab widgets once they are created
 # from sparcnyx.gui.tabs.data_input_tab import DataInputTab

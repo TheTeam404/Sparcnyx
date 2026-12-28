@@ -28,9 +28,9 @@ class ParameterSpinBoxSlider(QWidget):
                  min_val: float,
                  max_val: float,
                  initial_val: float,
-                 parent: QWidget,
                  step: float = 0.1,
-                 suffix: str = ""):
+                 suffix: str = "",
+                 parent: QWidget | None = None):
         """
         Initializes the ParameterSpinBoxSlider widget.
 

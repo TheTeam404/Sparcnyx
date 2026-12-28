@@ -8,6 +8,7 @@ hub for all multivariate analysis methods like PCA, PLS-DA, LDA, SVM, and ANN.
 It allows users to select a method, configure its parameters, manage class
 labels, and visualize the results.
 """
+import numpy as np
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QTableView, QComboBox,
     QPushButton, QSplitter, QHeaderView, QFormLayout, QMessageBox
@@ -16,12 +17,12 @@ from PyQt5.QtCore import pyqtSignal, Qt, QRunnable, QThreadPool, QObject, pyqtSl
 from PyQt5.QtGui import QStandardItemModel, QStandardItem
 
 # Assuming project structure for imports
-from sparcnyx.analysis.chemometrics import (
+from analysis.chemometrics import (
     pca_analysis, plsda_analysis, lda_analysis, svm_analysis, ann_analysis
 )
-from sparcnyx.gui.widgets.spectrum_plot_widget import SpectrumPlotWidget
-from sparcnyx.gui.widgets.progress_dialog import ProgressDialog
-from sparcnyx.gui.widgets.parameter_spinbox_slider import ParameterSpinBoxSlider
+from gui.widgets.spectrum_plot_widget import SpectrumPlotWidget
+from gui.widgets.progress_dialog import ProgressDialog
+from gui.widgets.parameter_spinbox_slider import ParameterSpinBoxSlider
 
 
 # --- Worker for Chemometrics ---

@@ -143,7 +143,7 @@ class PreprocessingPipeline:
         """Saves the current state of the steps list to the history for undo/redo."""
         self._dirty = True # Any change invalidates the cache
         # If we are not at the end of history, truncate the future
-        if self._history_index < len(self.history) - 1:
+        if self._history_index < len(self._history) - 1:
             self._history = self._history[:self._history_index + 1]
         
         # Deepcopy the steps to ensure history is not mutable

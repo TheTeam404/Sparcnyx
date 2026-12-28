@@ -46,9 +46,8 @@ DEFAULT_BG_COLOR_DARK = "#2e2e2e"
 DEFAULT_BG_COLOR_LIGHT = "#f0f0f0"
 
 # --- API Keys and Endpoints ---
-# Placeholder for NIST LIBS API URL. DustPy handles the actual API calls internally,
-# but if a direct endpoint or API key were needed, they would go here.
-NIST_LIBS_API_BASE_URL = "https://physics.nist.gov/cgi-bin/ASD/getver.cgi" # Example
+# Used by core/api_integrations/nist_client.py.
+NIST_LIBS_API_BASE_URL = "https://physics.nist.gov/cgi-bin/ASD/getver.cgi" # Placeholder, not a working query address
 
 # --- Preprocessing Defaults ---
 # Baseline Correction - Asymmetric Least Squares (ALS)

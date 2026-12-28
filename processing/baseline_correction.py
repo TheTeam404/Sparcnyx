@@ -76,7 +76,7 @@ def als_baseline(y: NumericArray,
     try:
         # Create the second-order difference matrix D. This is a sparse matrix
         # for maximum efficiency, crucial for large spectra.
-        D = sparse.diags([1, -2, 1], [0, 1, 2], shape=(L - 2, L), format='csc')
+        D = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(L - 2, L), format='csc')
         D_T_D = D.T @ D
 
         # Initialize weights for the first iteration

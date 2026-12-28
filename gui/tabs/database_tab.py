@@ -17,7 +17,7 @@ from PyQt5.QtCore import pyqtSignal, Qt, QRunnable, QThreadPool, QObject, pyqtSl
 from PyQt5.QtGui import QStandardItemModel, QStandardItem
 
 # Assuming project structure for imports
-from core.api_integrations.dustpy_nist import NISTLIBSClient
+from core.api_integrations.nist_client import NISTLIBSClient
 from core.errors import SparcnyxAPIError
 
 

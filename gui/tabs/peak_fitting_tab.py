@@ -13,7 +13,7 @@ from PyQt5.QtWidgets import (
     QPushButton, QSplitter, QHeaderView, QFormLayout, QSpinBox, QDoubleSpinBox,
     QMessageBox, QRadioButton
 )
-from PyQt5.QtCore import pyqtSignal, Qt, QRunnable, QThreadPool, QObject
+from PyQt5.QtCore import pyqtSignal, Qt, QRunnable, QThreadPool, QObject, pyqtSlot
 from PyQt5.QtGui import QStandardItemModel, QStandardItem
 
 # Assuming project structure for imports
@@ -100,9 +100,10 @@ class PeakFittingTab(QWidget):
         self.uncertainty_combo = QComboBox()
         self.uncertainty_combo.addItems(["Estimate from Noise Floor", "Poisson", "Constant Absolute"])
         self.run_auto_fit_button = QPushButton("Find Best Fit")
-        auto_fit_layout.addRow("Min/Max Peaks:", QHBoxLayout())
-        auto_fit_layout.itemAt(2, QFormLayout.FieldRole).widget().addWidget(self.min_peaks_spin)
-        auto_fit_layout.itemAt(2, QFormLayout.FieldRole).widget().addWidget(self.max_peaks_spin)
+        peak_count_layout = QHBoxLayout()
+        peak_count_layout.addWidget(self.min_peaks_spin)
+        peak_count_layout.addWidget(self.max_peaks_spin)
+        auto_fit_layout.addRow("Min/Max Peaks:", peak_count_layout)
         auto_fit_layout.addRow("Uncertainty Model:", self.uncertainty_combo)
         auto_fit_layout.addRow(self.run_auto_fit_button)
 
@@ -116,8 +117,8 @@ class PeakFittingTab(QWidget):
         # Main plot and residual plot with shared X-axis
         self.plot_widget = SpectrumPlotWidget()
         self.residual_plot = SpectrumPlotWidget()
-        self.plot_widget.axes.get_shared_x_axes().join(self.plot_widget.axes, self.residual_plot.axes)
-        self.plot_widget.axes.set_xticklabels([]) # Hide x-labels on top plot
+        self.residual_plot.axes.sharex(self.plot_widget.axes)
+        self.plot_widget.axes.tick_params(labelbottom=False) # Hide x-labels on top plot
         self.residual_plot.set_labels("Wavelength (nm)", "Residual")
 
         fit_table_group = QGroupBox("Fit Results")

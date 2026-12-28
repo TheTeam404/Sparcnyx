@@ -188,7 +188,7 @@ def fit_peaks_in_region(
             bounds=parameter_bounds,
             sigma=y_errors,
             absolute_sigma=True if y_errors is not None else False, # Treat sigma as true std dev if provided
-            method='lm' # Levenberg-Marquardt is robust for these problems
+            method='trf' # 'lm' does not accept bounds
         )
         success = True
         message = "Fit converged successfully."
@@ -222,7 +222,7 @@ def fit_peaks_in_region(
     
     reduced_chi_sq = None
     if y_errors is not None:
-        y_err_arr = np.asarray(y_errors)
+        y_err_arr = np.array(y_errors, dtype=float)
         # Ensure errors are not zero to avoid division errors
         y_err_arr[y_err_arr < np.finfo(float).eps] = 1.0
         reduced_chi_sq = calculate_reduced_chi_squared(

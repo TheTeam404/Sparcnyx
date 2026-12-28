@@ -16,14 +16,14 @@ from PyQt5.QtCore import pyqtSignal, QItemSelectionModel, Qt
 from PyQt5.QtGui import QStandardItemModel, QStandardItem
 
 # Assuming project structure for imports
-from sparcnyx.core.spectrum_data import SpectrumData
-from sparcnyx.processing.preprocessing_pipeline import PreprocessingPipeline, PreprocessingStep
-from sparcnyx.processing import baseline_correction as bc
-from sparcnyx.processing import smoothing as sm
-from sparcnyx.processing import normalization as norm
-# from sparcnyx.processing.auto_preprocessing import AutoPreprocessor # For later worker implementation
-from sparcnyx.gui.widgets.spectrum_plot_widget import SpectrumPlotWidget
-from sparcnyx.gui.widgets.parameter_spinbox_slider import ParameterSpinBoxSlider
+from core.spectrum_data import SpectrumData
+from processing.preprocessing_pipeline import PreprocessingPipeline, PreprocessingStep
+from processing import baseline_correction as bc
+from processing import smoothing as sm
+from processing import normalization as norm
+# from processing.auto_preprocessing import AutoPreprocessor # For later worker implementation
+from gui.widgets.spectrum_plot_widget import SpectrumPlotWidget
+from gui.widgets.parameter_spinbox_slider import ParameterSpinBoxSlider
 
 
 class PreprocessingTab(QWidget):

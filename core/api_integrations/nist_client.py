@@ -337,7 +337,7 @@ class NISTLIBSClient:
 # Example Usage (for testing/demonstration, will be integrated into elemental_id.py)
 if __name__ == '__main__':
     # Configure logging for standalone test
-    from sparcnyx.core.logger import configure_logging
+    from core.logger import configure_logging
     configure_logging(log_level=10) # Set to DEBUG for verbose output
 
     client = NISTLIBSClient()

@@ -93,8 +93,9 @@ def find_spectral_peaks(
         peak_indices, properties = find_peaks(
             y_arr,
             height=height,
-            prominence=prominence,
-            width=width
+            # SciPy only reports prominences and widths when these are not None.
+            prominence=0 if prominence is None else prominence,
+            width=0 if width is None else width
         )
 
     except Exception as e:

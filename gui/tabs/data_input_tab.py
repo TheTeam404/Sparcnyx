@@ -9,6 +9,7 @@ into the current project. It also displays a list of all data currently
 loaded in the project.
 """
 
+import numpy as np
 from PyQt5.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QGroupBox, QTreeView,
     QFileDialog, QMessageBox, QAbstractItemView

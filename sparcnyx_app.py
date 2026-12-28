@@ -13,6 +13,7 @@ responsible for:
   closing projects.
 """
 
+import os
 import sys
 from PyQt5.QtWidgets import QApplication, QFileDialog, QMessageBox
 
@@ -79,15 +80,16 @@ class SparcnyxApplication:
             self._main_window,
             "Create New Sparcnyx Project",
             "", # Start in default directory
-            f"Sparcnyx Project (*.{Project._PROJECT_FILE_EXTENSION})"
+            f"Sparcnyx Project (*{Project._PROJECT_FILE_EXTENSION})"
         )[0]
 
         if not path:
             return # User cancelled the dialog
 
         try:
-            # The project model handles directory creation from the file path
-            self._current_project = Project(path)
+            # A project is a folder, named after what the user typed.
+            folder = path.removesuffix(Project._PROJECT_FILE_EXTENSION)
+            self._current_project = Project(os.path.basename(folder), folder)
             self._main_window.update_window_title(self._current_project.name)
             self._main_window.show_project_tabs()
             self._main_window.show_status_message(f"Project '{self._current_project.name}' created.", 5000)
